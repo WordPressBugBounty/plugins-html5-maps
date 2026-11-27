@@ -3,81 +3,126 @@ Contributors: html5maps
 Donate link: https://www.fla-shop.com/
 Tags: interactive map, clickable map, geo map, world map, us map
 Requires at least: 3.3
-Tested up to: 7.1.3
-Stable tag: 1.7.1.8
+Tested up to: 7.1
+Stable tag: 1.7.1.9
 License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Nice looking interactive responsive and mobile-friendly HTML5 Maps incl. US, World and more, with an option to customize view and behavior of the maps
+Add interactive maps to WordPress with clickable regions, custom colors, links and tooltips. Embed world, country and regional maps with a shortcode.
 
 == Description ==
 
-Put an interactive high-quality HTML5 map to your WordPress powered website! Choose from a number of predefined maps including World, US, UK, France, Germany, Italy etc. New maps and regions being added continuously.
+HTML5 Maps lets you add interactive maps to your WordPress pages and posts. Choose a ready-made map of the world, a country or a region, then customize its colors, links and tooltip content in the WordPress dashboard.
 
-This plugin allows you to embed the colorful interactive responsive map to your WordPress powered website. An interactive map is the best way to provide your website with geographically-related content or effective navigation system. Just add a special shortcode into any page and you will find the map on the website in few seconds. Spend few more seconds to add popups or informational side panels near the map.
+Use clickable regions to guide visitors to location-specific pages, show information about the areas you serve, or organize content by country, state or province. Available maps include the World, USA, UK, Canada, France, Germany, Italy and more.
+
+Create and manage multiple maps, give each map its own settings, and embed it with a shortcode. No coding is needed to configure a map or add it to your content.
 
 https://www.youtube.com/watch?v=VhptiME_UHA
 
-The plugin "HTML5 Maps" is based on and uses CDN-hosted map libraries.
-The free versions of the maps display the "Map by Fla-shop.com" link as required by the license agreement found [here](https://www.fla-shop.com/freebies/#terms).
-The [Premium plugins](https://www.fla-shop.com/wordpressmaps.php) are branding free and additionally include all required map libraries to put on your local server.
-
 = Features =
-*	Interactive map of the given region or country
-*	Responsive design and custom-color regions
-*	Works on iPad, iPhone, Android
-*	Clickable regions (continents, regions, states, counties etc.)
-*	Popup windows that show when the mouse cursor is over a region
-*	Customizable landing page links
-*	Builds into any WordPress page or post as a simple shortcode
 
-**Find premium responsive HTML5 maps at** [Fla-shop.com](https://www.fla-shop.com/wordpressmaps.php)
+* Ready-made world, country and regional maps
+* Multiple maps with individual settings and shortcodes
+* Responsive layout for desktop, tablet and mobile screens
+* Custom colors for regions and borders
+* Clickable regions with links to pages on your site or external websites
+* Tooltips with custom text and images
+* Additional region information displayed beside or below the map
+* Map preview in the WordPress dashboard
+
+= How to add a map =
+
+1. Open HTML5 Maps in your WordPress dashboard and add a new map.
+2. Choose a map and customize its appearance and region settings.
+3. Copy the shortcode from the Maps list and paste it into a Shortcode block on a page or post.
+
+= Free version and map libraries =
+
+HTML5 Maps loads map libraries from the HTML5 Maps CDN at cdn.html5maps.com. An internet connection is required to load these libraries.
+
+Free maps display a "Map by Fla-shop.com" attribution link, as required by the [free map license terms](https://www.fla-shop.com/freebies/#terms).
+
+[Premium map plugins](https://www.fla-shop.com/wordpressmaps.php) are available separately from Fla-shop.com. They remove the attribution link and include map libraries that you can host on your own server.
 
 = Translations =
+
 * English - default, always included
 * German
 * Spanish (quierochat.com)
 * French (Josette Ragni)
 * Polish (jedstudio.me)
-* Portuguese
+* Portuguese (Portugal)
 * Brazilian Portuguese
 * Russian
 
 == Installation ==
 
-1. Use the Plugins -> Add new -> Upload menu and select plugin's zip file to open. 
-2. Wait for the upload to complete and activate the plugin.
-3. After that create a map on the "Maps" page.
+1. In your WordPress dashboard, go to Plugins > Add New Plugin and search for "HTML5 Maps" by Fla-shop.com.
+2. Click Install Now, then Activate.
+3. Open HTML5 Maps > Maps, enter a map name, choose a map and click Add a new map.
+4. Configure the map in Main settings and Detailed settings, then save your changes.
+5. Copy the map's shortcode from the Maps list and add it to a Shortcode block on a page or post.
 
-Alternatively, upload the folder of the plugin to your `/wp-content/plugins/` folder then follow steps 2 and the rest as above.
+To install from a ZIP file, go to Plugins > Add New Plugin > Upload Plugin, select the HTML5 Maps ZIP file, click Install Now and activate the plugin.
+
+For manual installation, upload the `html5-maps` folder to `/wp-content/plugins/`, then activate HTML5 Maps on the Plugins screen and follow steps 3-5 above.
 
 == Screenshots ==
 
-1. Create one or more maps
-2. Basic settings
-3. Detailed settings for each region. Colors, links, tooltips, etc.
-4. Map Preview page with tooltip
-5. Map Preview page with additional content
+1. Maps list: create and manage maps and copy their shortcodes.
+2. Main settings: configure map dimensions, responsive layout and border colors.
+3. Detailed settings: customize region colors, links, tooltips and additional information.
+4. Map preview showing a region tooltip.
+5. Map preview showing additional region information.
 
 == Frequently Asked Questions ==
 
-= How can I insert a map to a page? = 
-Insert the map shortcode into the text of a page or a post where you want the map to be. Short codes can be viewed on tab "Maps".
+= How do I add a map to a page or post? =
 
-= Will I be able to visually edit settings and data? =
-Yes. There is a built-in visual editor that allows you to tune up and configure map design, colors, popups and side info with zero coding. And to insert the map on a page, you simple paste the shortcode.
+Copy the shortcode from HTML5 Maps > Maps and paste it into a Shortcode block in the WordPress editor. For example, `[freehtml5map id="0"]` displays the map with ID 0. Use the exact shortcode shown for your map. In the Classic Editor, paste the shortcode directly into the page or post content.
 
-= I want to execute a JavaScript instead of opening a URL when the region is clicked. Is this possible? =
-Yes. You can type any valid JavaScript code in the URL field of the region's settings. Note though, that the region's click option must be set to "Open a URL" in this case.
-Here is an example of the JS code executing upon a click to the region:
-`javascript:window.alert('Hello, World!');`
+= Can I customize a map without coding? =
 
-= I don't want to use popup windows. Instead, I would like to display information below the map. =
-Set the region's click option to "Show more info" in the Detailed Settings section, and type the information you would like to display, or upload media.
+Yes. Use Main settings to adjust the map layout and borders. In Detailed settings, select a region to change its name, colors, link, tooltip content and additional information. Save your changes and use Map Preview to check the result.
 
-= What kind of media can I use in the side panel displayed below the map or right of it? =
-Any type WordPress can deal with.
+= Can I create more than one map? =
+
+Yes. Each map has its own settings and shortcode. Create and manage your maps on the Maps screen, then use the corresponding shortcode wherever you want to display each map.
+
+= How do I show information beside or below the map? =
+
+In Detailed settings, select a region, choose Show more info and enter the content in the Description editor. In Main settings, use Additional Info Area to position the content at the right or at the bottom of the map. The content appears when a visitor clicks that region.
+
+= What content can I add to the region information panel? =
+
+Use the Description editor to add formatted text, links and images from the WordPress Media Library. Supported media embeds and shortcodes depend on WordPress and any other plugins installed on your site.
+
+= Can I run JavaScript from a region's URL field? =
+
+No. The URL field is intended for web links. JavaScript URLs are filtered and are not supported as a way to run custom code. Use Open a URL for links or Show more info to display region content.
+
+= Can I export and import map settings in the free version? =
+
+You can export settings by selecting one or more maps in the Maps list and clicking Export. Import is not available in this free plugin; the Import button is disabled.
+
+= Why does a map display a "Map by Fla-shop.com" link? =
+
+This attribution link is required by the free map license. Premium map plugins are available separately without this link. See the free map license terms and Premium plugin link in the Description section.
+
+= Do the maps need an internet connection? =
+
+Yes. The default setup loads map libraries from cdn.html5maps.com. Visitors need access to that CDN for the maps to load. If a map does not appear, check that its shortcode is correct and that the CDN scripts are not blocked by your browser, security settings or optimization plugins.
 
 == Changelog ==
+= 1.7.1.9 =
+* Fixed region names and tooltips mixing between different maps displayed on the same page.
+* Improved input validation, output escaping, permission checks and request verification in map administration and export.
+* Fixed settings export and handling of HTML entities in saved region data.
+* Improved the Maps screen layout, map selector and button alignment.
+* Updated the plugin description, installation instructions, FAQ and Premium feature information.
+* Removed the outdated Christmas promotion and updated Black Friday promotional graphics.
+
 = 1.7.1.8 =
 * Halloween Sale
 

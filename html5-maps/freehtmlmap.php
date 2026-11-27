@@ -2,8 +2,8 @@
 /*
 Plugin Name: HTML5 Maps
 Plugin URI: https://www.fla-shop.com
-Description: High-quality map plugin for WordPress. The map depicts regions (states, provinces, counties etc.) and features color, landing page and popup customization.
-Version: 1.7.1.8
+Description: Add interactive maps to WordPress with clickable regions, custom colors, links and tooltips. Embed world, country and regional maps with a shortcode.
+Version: 1.7.1.9
 Author: Fla-shop.com
 Author URI: https://www.fla-shop.com
 Text Domain: html5-maps
@@ -11,14 +11,70 @@ Domain Path: /languages
 License: GPLv2 or later
 */
 
-define('FM_SHOW_NOTIFICATIONS_AFTER_UPDATE', false);
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
 
-if (isset($_REQUEST['action']) && $_REQUEST['action']=='free_map_export') { free_map_export(); }
+add_action('admin_init', 'free_map_maybe_export');
 
 add_action('plugins_loaded', 'free_map_plugin_load_domain' );
 
 function free_map_plugin_load_domain() {
-    load_plugin_textdomain( 'html5-maps', FALSE, basename( dirname( __FILE__ ) ) . '/languages/' );
+    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Keep bundled translations available, including on older WordPress installations.
+    load_plugin_textdomain( 'html5-maps', false, basename( dirname( __FILE__ ) ) . '/languages/' );
+}
+
+function free_map_sanitize_color($color) {
+    return is_string($color) && preg_match('/^#(?:[a-fA-F0-9]{3}){1,2}$/', $color) ? $color : null;
+}
+
+// Script-safe JSON without requiring JSON_HEX_* flags introduced in PHP 5.3.
+function free_map_json_encode($data) {
+    return str_replace(array('<', '>', '&', "'"), array('\\u003C', '\\u003E', '\\u0026', '\\u0027'), json_encode($data));
+}
+
+function free_map_asset_version($path) {
+    return (string) filemtime(dirname(__FILE__) . '/' . $path);
+}
+
+function free_map_require_admin() {
+    if ( ! current_user_can('manage_options') ) {
+        wp_die(esc_html__('You do not have permission to manage maps.', 'html5-maps'), '', array('response' => 403));
+    }
+}
+
+function free_map_selected_map_id($options) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only selection; each save verifies its own nonce.
+    $map_id = isset($_REQUEST['map_id']) && is_scalar($_REQUEST['map_id']) ? absint(stripslashes_deep($_REQUEST['map_id'])) : null;
+    if ($map_id === null) {
+        $keys = is_array($options) ? array_keys($options) : array();
+        $map_id = array_shift($keys);
+    }
+    if ( ! is_array($options) || ! isset($options[$map_id]) ) {
+        wp_die(esc_html__('Map not found.', 'html5-maps'), '', array('response' => 404));
+    }
+    return $map_id;
+}
+
+function free_map_post_region_value($field, $id) {
+    // Called only by the region save form, with its own nonce verified as well.
+    check_admin_referer('free_map_plugin_states_save');
+    if ( ! isset($_POST[$field][$id]) || ! is_string($_POST[$field][$id]) ) {
+        return null;
+    }
+    if (in_array($field, array('shortname', 'info', 'descr'), true)) {
+        $value = wp_kses_post(stripslashes_deep($_POST[$field][$id]));
+        return $field === 'shortname' ? str_replace('\\n', "\n", $value) : $value;
+    }
+    if ($field === 'URL' || $field === 'image') {
+        return esc_url_raw(stripslashes_deep($_POST[$field][$id]));
+    }
+    $value = sanitize_text_field(stripslashes_deep($_POST[$field][$id]));
+    if ($field === 'color' || $field === 'color_') {
+        $color = free_map_sanitize_color('#' . ltrim($value, '#'));
+        return $color ? $color : null;
+    }
+    return $value;
 }
 
 add_action('admin_menu', 'free_map_plugin_menu');
@@ -54,27 +110,27 @@ function free_map_plugin_nav_tabs($page, $map_id = 0)
 {
 ?>
 <h2 class="nav-tab-wrapper">
-    <a href="?page=free-map-plugin-options&map_id=<?php echo $map_id ?>" class="nav-tab <?php echo $page == 'options' ? 'nav-tab-active' : '' ?>"><?php _e('General settings', 'html5-maps') ?></a>
-    <a href="?page=free-map-plugin-states&map_id=<?php echo $map_id ?>" class="nav-tab <?php echo $page == 'states' ? 'nav-tab-active' : '' ?>"><?php _e('Detailed settings', 'html5-maps') ?></a>
-    <a href="?page=free-map-plugin-view&map_id=<?php echo $map_id ?>" class="nav-tab <?php echo $page == 'view' ? 'nav-tab-active' : '' ?>"><?php _e('Preview', 'html5-maps') ?></a>
-    <a href="?page=free-map-plugin-prem" class="nav-tab <?php echo $page == 'prem' ? 'nav-tab-active' : '' ?> nav-tab-free-map-premium"><?php _e('Premium benefits', 'html5-maps') ?></a>
+    <a href="?page=free-map-plugin-options&map_id=<?php echo esc_attr($map_id) ?>" class="nav-tab <?php echo $page == 'options' ? 'nav-tab-active' : '' ?>"><?php esc_html_e('General settings', 'html5-maps') ?></a>
+    <a href="?page=free-map-plugin-states&map_id=<?php echo esc_attr($map_id) ?>" class="nav-tab <?php echo $page == 'states' ? 'nav-tab-active' : '' ?>"><?php esc_html_e('Detailed settings', 'html5-maps') ?></a>
+    <a href="?page=free-map-plugin-view&map_id=<?php echo esc_attr($map_id) ?>" class="nav-tab <?php echo $page == 'view' ? 'nav-tab-active' : '' ?>"><?php esc_html_e('Preview', 'html5-maps') ?></a>
+    <a href="?page=free-map-plugin-prem" class="nav-tab <?php echo $page == 'prem' ? 'nav-tab-active' : '' ?> nav-tab-free-map-premium"><?php esc_html_e('Premium benefits', 'html5-maps') ?></a>
 </h2>
 <?php
 }
 
 function free_map_plugin_view() {
 
+    free_map_require_admin();
     free_map_check_map_exists();
 
     $options = get_site_option('freehtml5map_options');
-    $option_keys = is_array($options) ? array_keys($options) : array();
-    $map_id  = (isset($_REQUEST['map_id'])) ? intval($_REQUEST['map_id']) : array_shift($option_keys) ;
+    $map_id = free_map_selected_map_id($options);
 
 ?>
 <div class="wrap">
     <div style="clear: both"></div>
 
-    <h2><?php _e('Map Preview', 'html5-maps') ?></h2>
+    <h2><?php esc_html_e('Map Preview', 'html5-maps') ?></h2>
 
     <script type="text/javascript">
         jQuery(function(){
@@ -86,15 +142,15 @@ function free_map_plugin_view() {
         });
     </script>
     <form method="POST" class="free-html5-map main">
-    <span class="title" style="width: 200px;"><?php _e( 'Map:', 'html5-maps' ) ?> </span>
+    <span class="title" style="width: 200px;"><?php esc_html_e( 'Map:', 'html5-maps' ) ?> </span>
     <select name="map_id" style="width: 285px;">
         <?php foreach($options as $id => $map_data) { ?>
-            <option value="<?php echo $id; ?>" <?php echo ($id==$map_id)?'selected':'';?>><?php echo "$map_data[name] ($map_data[type])"; ?></option>
+            <option value="<?php echo esc_attr($id); ?>" <?php echo ($id==$map_id)?'selected':'';?>><?php echo esc_html("$map_data[name] ($map_data[type])"); ?></option>
         <?php } ?>
     </select>
     <span class="tipsy-q" original-title="<?php esc_attr_e( 'The map', 'html5-maps' ) ?>">[?]</span>
     <a href="admin.php?page=free-map-plugin-maps" class="page-title-action" style="top: 2px"><?php
-    _e('Maps list', 'wp-l10n-domain') ?></a>
+    esc_html_e('Maps list', 'html5-maps') ?></a>
     <br /><br />
     </form>
     <style type="text/css">
@@ -105,7 +161,8 @@ function free_map_plugin_view() {
 
     free_map_plugin_nav_tabs('view', $map_id);
 
-    echo '<p>'.sprintf(__('Use shortcode %s for install this map', 'html5-maps'), '<span class="html5-map-bold">[freehtml5map id="'.$map_id.'"]</span>').'</p>';
+    // translators: %s: shortcode used to embed the selected map.
+    echo '<p>'.sprintf(esc_html__('Use shortcode %s for install this map', 'html5-maps'), '<span class="html5-map-bold">[freehtml5map id="'.absint($map_id).'"]</span>').'</p>';
 
     echo do_shortcode('<div style="width: 99%">[freehtml5map id="'.$map_id.'"]</div>');
     $map_data = isset($options[$map_id]) ? $options[$map_id] : array();
@@ -118,153 +175,105 @@ function free_map_plugin_view() {
             }
         }
         if ($def and $def->onselect_content) {
-            echo "<br /><br /><div class='html5-map'><div class='onselect_content'>" . $def->onselect_content.'</div></div>';
+            echo "<br /><br /><div class='html5-map'><div class='onselect_content'>" . wp_kses_post($def->onselect_content).'</div></div>';
         }
     }
     echo "</div>";
 
 }
 
-add_action('admin_init','free_map_plugin_scripts');
+add_action('admin_enqueue_scripts', 'free_map_plugin_scripts');
 
-function free_map_plugin_scripts(){
-
-
-
-    if ( is_admin() ){
-
-        wp_register_style('jquery-tipsy', plugins_url('/static/css/tipsy.css', __FILE__));
-        wp_enqueue_style('jquery-tipsy');
-        wp_register_style('free-html5-mapadm', plugins_url('/static/css/mapadm.css', __FILE__));
-        wp_enqueue_style('free-html5-mapadm');
-        wp_enqueue_style('farbtastic');
-        wp_enqueue_script('jquery-ui-core');
-        wp_enqueue_script('farbtastic');
-        wp_enqueue_script('tiny_mce');
-        wp_register_script('jquery-tipsy', plugins_url('/static/js/jquery.tipsy.js', __FILE__));
-        wp_enqueue_script('jquery-tipsy');
-
-        // Chosen
-        wp_register_script('chosen.jquery', plugins_url('/static/js/chosen/chosen.jquery.js', __FILE__));
-        wp_enqueue_script('chosen.jquery');
-
-        wp_register_script('chosen.proto', plugins_url('/static/js/chosen/chosen.proto.min.js', __FILE__));
-        wp_enqueue_script('chosen.proto');
-
-        wp_register_style('chosen', plugins_url('/static/js/chosen/chosen.min.css', __FILE__));
-        wp_enqueue_style('chosen');
-
+function free_map_plugin_scripts($hook) {
+    if (strpos($hook, 'free-map-plugin-') === false) {
+        return;
     }
-    else {
-
-        $options = get_site_option('freehtml5map_options');
-
-        wp_register_style('free-html5-map-style', plugins_url('/static/css/map.css', __FILE__));
-        wp_enqueue_style('free-html5-map-style');
-        wp_register_script('raphael', plugins_url('/static/js/raphael.min.js', __FILE__));
-        wp_enqueue_script('raphael');
-
-
-        $path = isset($options[0]['data_file']) ? $options[0]['data_file'] : $options[0]['defaultDataFile'];
-        $path = str_replace('http://cdn.html5maps.com', '//cdn.html5maps.com', $path);
-        wp_register_script('free-html5-map-js', $path);
-        wp_enqueue_script('free-html5-map-js');
-
-        wp_enqueue_script('jquery');
-
-    }
+    wp_enqueue_style('free-html5-mapadm', plugins_url('static/css/mapadm.css', __FILE__), array(), free_map_asset_version('static/css/mapadm.css'));
+    wp_enqueue_style('free-html5-map-style', plugins_url('static/css/map.css', __FILE__), array(), free_map_asset_version('static/css/map.css'));
+    wp_enqueue_style('free-map-tipsy', plugins_url('static/css/tipsy.css', __FILE__), array(), free_map_asset_version('static/css/tipsy.css'));
+    wp_enqueue_style('farbtastic');
+    wp_enqueue_script('farbtastic');
+    wp_enqueue_script('jquery-ui-core');
+    wp_enqueue_script('free-map-tipsy', plugins_url('static/js/jquery.tipsy.js', __FILE__), array('jquery'), free_map_asset_version('static/js/jquery.tipsy.js'), true);
+    wp_enqueue_script('free-map-chosen', plugins_url('static/js/chosen/chosen.jquery.js', __FILE__), array('jquery'), free_map_asset_version('static/js/chosen/chosen.jquery.js'), true);
+    wp_enqueue_style('free-map-chosen', plugins_url('static/js/chosen/chosen.min.css', __FILE__), array(), free_map_asset_version('static/js/chosen/chosen.min.css'));
 }
 
 add_action('wp_enqueue_scripts', 'free_map_plugin_scripts_method');
 
 function free_map_plugin_scripts_method() {
     wp_enqueue_script('jquery');
+    wp_enqueue_style('free-html5-map-style', plugins_url('static/css/map.css', __FILE__), array(), free_map_asset_version('static/css/map.css'));
 }
-
 
 add_shortcode( 'freehtml5map', 'free_map_plugin_content' );
 
-function free_map_plugin_content($atts, $content) {
-
-    $dir               = WP_PLUGIN_URL.'/html5-maps/static/';
-    $siteURL           = get_site_url();
-    $options           = get_site_option('freehtml5map_options');
-    $option_keys       = is_array($options) ? array_keys($options) : array();
-
-    if (isset($atts['id'])) {
-        $map_id  = intval($atts['id']);
-        $options = $options[$map_id];
-    } else {
-        $map_id  = array_shift($option_keys);
-        $options = array_shift($options);
+function free_map_plugin_content($atts, $content = null) {
+    global $wp_scripts;
+    $maps = get_site_option('freehtml5map_options', array());
+    if ( ! is_array($maps) || ! $maps ) {
+        return '';
+    }
+    $keys = array_keys($maps);
+    $map_id = isset($atts['id']) ? absint($atts['id']) : array_shift($keys);
+    if ( ! isset($maps[$map_id]) ) {
+        return '';
+    }
+    $options = $maps[$map_id];
+    static $count = 0;
+    static $previous_handle = '';
+    $instance = $count++;
+    $handle = 'free-map-library-' . $instance;
+    $path_js = ! empty($options['df_type']) && isset($options['data_file']) ? $options['data_file'] : $options['defaultDataFile'];
+    $path_js = esc_url_raw(str_replace('http://cdn.html5maps.com', 'https://cdn.html5maps.com', $path_js));
+    if ( ! $path_js ) {
+        return '';
     }
 
-    static $count = 0;
+    // Catalog libraries extend Raphael differently. Preserve a separate copy per
+    // map, as in the original embeds, so their element methods cannot collide.
+    $raphael_handle = 'free-map-raphael-' . $instance;
+    $raphael_deps = $previous_handle ? array($previous_handle) : array();
+    // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Preserve the external Raphael URL without a WordPress/plugin version query.
+    wp_enqueue_script($raphael_handle, 'https://cdn.html5maps.com/3d_party/raphael.min.js', $raphael_deps, null, true);
+    $deps = array('jquery', $raphael_handle);
+    if ($previous_handle) {
+        $deps[] = $previous_handle;
+    }
+    // Each library must consume its own map_cfg before the next library is executed.
+    // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Catalog map URLs already contain their library version; custom URLs retain their own caching policy.
+    wp_enqueue_script($handle, $path_js, $deps, null, true);
+    // The data API works on WordPress 3.3 as well as current versions.
+    $wp_scripts->add_data($handle, 'data', 'var map_cfg = ' . free_map_json_encode(free_map_build_config($options)) . ';');
+    $settings = array(
+        'instance' => $instance,
+        'infoUrl' => add_query_arg('map_id', $map_id, site_url('/index.php')),
+        'loading' => __('Loading...', 'html5-maps'),
+    );
+    $init_handle = $handle . '-init';
+    wp_enqueue_script($init_handle, plugins_url('static/js/map-init.js', __FILE__), array($handle), free_map_asset_version('static/js/map-init.js'), true);
+    $wp_scripts->add_data($init_handle, 'data', 'var free_map_settings = ' . free_map_json_encode($settings) . ';');
+    $previous_handle = $init_handle;
 
-    $isResponsive      = $options['isResponsive'];
-    $stateInfoArea     = $options['statesInfoArea'];
-    $respInfo          = $isResponsive ? ' htmlMapResponsive' : '';
-    $popupNameColor    = $options['popupNameColor'];
-    $popupNameFontSize = $options['popupNameFontSize'].'px';
-
-    $style             = (!empty($options['maxWidth']) && $isResponsive) ? 'max-width:'.intval($options['maxWidth']).'px; width: 100%' : '';
-
-    $path_js           = (isset($options['df_type']) ANd $options['df_type']==1) ? $options['data_file'] : $options['defaultDataFile'];
-    $path_js           = str_replace('http://cdn.html5maps.com', '//cdn.html5maps.com', $path_js);
-
-    $mapInit = "
-        <!-- start Fla-shop.com HTML5 Map -->	
-        <div class='freeHtmlMap$stateInfoArea$respInfo' style='$style'>
-        <div id='map-container-{$count}' class='freeHtmlMapContainer' data-map-variable='map{$count}'></div>
-            <link href='{$dir}css/map.css' rel='stylesheet'>
-            <style>
-                body .fm-tooltip {
-                    color: $popupNameColor;
-                    font-size: $popupNameFontSize;
-                }
-            </style>
-            <script src='//cdn.html5maps.com/3d_party/raphael.min.js'></script>
-            <script src='{$siteURL}/index.php?freemap_js_data=true&map_id=$map_id&r=".rand(11111,99999)."'></script>
-            <script src='$path_js'></script>
-            <script>
-                var map{$count} = new FlaMap(map_cfg);
-                map{$count}.drawOnDomReady('map-container-{$count}');
-                map{$count}.on('click', function(ev, sid, map) {
-                jQuery('#freeHtmlMapStateInfo{$count}').html('');
-                var link     = map.mapConfig.map_data[sid]['link'];
-                if (link == '#info') {
-                    var id = map.mapConfig.map_data[sid]['id'];
-                    jQuery('#freeHtmlMapStateInfo{$count}').html('". __('Loading...', 'html5-maps') ."');
-                    jQuery.ajax({
-                        type: 'POST',
-                        url: '{$siteURL}/index.php?freemap_get_state_info='+id+'&map_id={$map_id}',
-                        success: function(data, textStatus, jqXHR){
-                            jQuery('#freeHtmlMapStateInfo{$count}').html(data);
-                        },
-                        dataType: 'text'
-                    });
-                }
-
-            });
-            </script>
-            <div id='freeHtmlMapStateInfo{$count}' class='freeHtmlMapStateInfo'></div>
-            </div>
-            <div style='clear: both'></div>
-            <!-- end HTML5 Map -->
-    ";
-
-    $count++;
-
-    $mapInit = preg_replace('/\s+/', ' ', $mapInit);
-    return $mapInit;
+    $responsive = ! empty($options['isResponsive']);
+    $area = isset($options['statesInfoArea']) && $options['statesInfoArea'] === 'right' ? 'right' : 'bottom';
+    $class = 'freeHtmlMap' . $area . ($responsive ? ' htmlMapResponsive' : '');
+    $style = ! empty($options['maxWidth']) && $responsive ? 'max-width:' . absint($options['maxWidth']) . 'px; width: 100%' : '';
+    $color = free_map_sanitize_color($options['popupNameColor']);
+    $color = $color ? $color : '#000000';
+    $font_size = absint($options['popupNameFontSize']);
+    return "<!-- start Fla-shop.com HTML5 Map -->" .
+        '<div class="' . esc_attr($class) . '" style="' . esc_attr($style) . '">' .
+        '<div id="map-container-' . absint($instance) . '" class="freeHtmlMapContainer" data-map-variable="map' . absint($instance) . '"></div>' .
+        '<style>body .fm-tooltip {color:' . esc_html($color) . ';font-size:' . absint($font_size) . 'px;}</style>' .
+        '<div id="freeHtmlMapStateInfo' . absint($instance) . '" class="freeHtmlMapStateInfo"></div></div>' .
+        '<div style="clear: both"></div><!-- end HTML5 Map -->';
 }
 
-
-$plugin = plugin_basename(__FILE__);
-add_filter("plugin_action_links_$plugin", 'free_map_plugin_settings_link' );
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), 'free_map_plugin_settings_link');
 
 function free_map_plugin_settings_link($links) {
-    $settings_link = '<a href="admin.php?page=free-map-plugin-options">'.__('Settings', 'free-map-plugin-main').'</a>';
+    $settings_link = '<a href="admin.php?page=free-map-plugin-options">'.esc_html__('Settings', 'html5-maps').'</a>';
     array_push($links, $settings_link);
     return $links;
 }
@@ -272,33 +281,30 @@ function free_map_plugin_settings_link($links) {
 
 add_action( 'parse_request', 'free_map_plugin_wp_request' );
 
-function free_map_plugin_wp_request( $wp ) {
-
-    if (isset($_REQUEST['freemap_js_data']) or isset($_REQUEST['freemap_get_state_info'])) {
-        $map_id  = intval($_REQUEST['map_id']);
-        $options = get_site_option('freehtml5map_options');
-        $options = $options[$map_id];
-        $options['map_data'] = htmlspecialchars_decode($options['map_data']);
+function free_map_build_config($options) {
+    $data = json_decode($options['map_data'], true);
+    if ( ! is_array($data) ) {
+        // Accept legacy HTML-encoded JSON without decoding entities inside valid JSON strings.
+        $data = json_decode(htmlspecialchars_decode($options['map_data']), true);
     }
-
-
-    if( isset($_GET['freemap_js_data']) ) {
-
-        $data = json_decode($options['map_data'], true);
-
-        foreach ($data as &$d)
-        {
-            if (isset($d['comment']) AND $d['comment'])
-                $d['comment'] = do_shortcode($d['comment']);
-            $d['link'] = strpos($d['link'], 'javascript:') === 0 ? '#info' : $d['link'];
+    if ( ! is_array($data) ) {
+        $data = array();
+    }
+    foreach ($data as &$region) {
+        foreach (array('name', 'shortname') as $field) {
+            if (isset($region[$field])) {
+                $region[$field] = wp_kses_post($region[$field]);
+            }
         }
-
-        unset($d);
-        $options['map_data'] = json_encode($data);
-
-        header( 'Content-Type: application/javascript' );
-        
-        
+        if ( ! empty($region['comment']) ) {
+            $region['comment'] = do_shortcode(wp_kses_post($region['comment']));
+        }
+        $region['link'] = isset($region['link']) && stripos(ltrim($region['link']), 'javascript:') === 0 ? '#info' : esc_url_raw(isset($region['link']) ? $region['link'] : '');
+        if (isset($region['image'])) {
+            $region['image'] = esc_url_raw($region['image']);
+        }
+    }
+    unset($region);
         if(!$options['isResponsive']) {
             $mapCfg = array(
                 'mapWidth'      => (int)$options['mapWidth'],
@@ -335,25 +341,40 @@ function free_map_plugin_wp_request( $wp ) {
 
             'map_data' => $data
         );
-       ?>
+    return $mapCfg;
+}
 
-        var	map_cfg = <?php echo json_encode($mapCfg); ?>;
-
-        <?php
-
+function free_map_plugin_wp_request($wp) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public, read-only map data endpoints used by existing embeds.
+    if ( ! isset($_GET['freemap_js_data']) && ! isset($_GET['freemap_get_state_info']) ) {
+        return;
+    }
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public read-only map selection.
+    $map_id = isset($_GET['map_id']) && is_scalar($_GET['map_id']) ? absint(stripslashes_deep($_GET['map_id'])) : null;
+    $maps = get_site_option('freehtml5map_options', array());
+    if ($map_id === null || ! isset($maps[$map_id])) {
+        status_header(404);
         exit;
     }
-
-    if(isset($_GET['freemap_get_state_info'])) {
-        $stateId = (int) $_GET['freemap_get_state_info'];
-
-        $info = $options['state_info'][$stateId];
-        $info = nl2br($info);
-        echo apply_filters('the_content',$info);
-
+    $options = $maps[$map_id];
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public read-only JavaScript endpoint, retained for backwards compatibility.
+    if (isset($_GET['freemap_js_data'])) {
+        header('Content-Type: application/javascript; charset=' . get_option('blog_charset'));
+        header('X-Content-Type-Options: nosniff');
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- free_map_json_encode encodes JSON and escapes HTML-sensitive characters for a script context.
+        echo 'var map_cfg = ' . free_map_json_encode(free_map_build_config($options)) . ';';
         exit;
-
     }
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public read-only region information.
+    $state_id = isset($_GET['freemap_get_state_info']) && is_scalar($_GET['freemap_get_state_info']) ? absint(stripslashes_deep($_GET['freemap_get_state_info'])) : 0;
+    if ( ! isset($options['state_info'][$state_id]) ) {
+        status_header(404);
+        exit;
+    }
+    header('Content-Type: text/html; charset=' . get_option('blog_charset'));
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core the_content hook: stored HTML is sanitized before the_content so trusted shortcode/filter output remains functional, as in post content.
+    echo apply_filters('the_content', nl2br(wp_kses_post($options['state_info'][$state_id])));
+    exit;
 }
 
 
@@ -361,10 +382,15 @@ function free_map_plugin_map_defaults($name='New map',$type=0) {
 
     $type = free_map_get_map_types($type);
 
+    if ( ! $type || empty($type->defaultSettings) || $type->license !== 'free' ) {
+        return false;
+    }
+
     $initialStatesPath = dirname(__FILE__).'/static/settings/'.$type->defaultSettings;
 
     if (!file_exists($initialStatesPath)) {
-        echo '<div class="error"><p>'.sprintf(__( 'Settings file not found for map of %s', 'html5-maps' ), $type->name).'</p></div>';
+        // translators: %s: map type name.
+        echo '<div class="error"><p>'.sprintf(esc_html__( 'Settings file not found for map of %s', 'html5-maps' ), esc_html($type->name)).'</p></div>';
         return false;
     }
 
@@ -423,8 +449,6 @@ function free_map_plugin_activation() {
     $options = get_site_option('freehtml5map_options', array());
     add_site_option('freehtml5map_options', $options);
 
-    add_option('freehtml5map_notifications',0);
-
 }
 
 register_deactivation_hook( __FILE__, 'free_map_plugin_deactivation' );
@@ -437,35 +461,39 @@ register_uninstall_hook( __FILE__, 'free_map_plugin_uninstall' );
 
 function free_map_plugin_uninstall() {
     delete_site_option('freehtml5map_options');
+    // Clean up the notification preference left by older versions.
     delete_option('freehtml5map_notifications');
 }
 
 add_filter('widget_text', 'do_shortcode');
 
-function free_map_export() {
-    $maps    = explode(',',sanitize_text_field($_REQUEST['maps']));
-    $options = get_site_option('freehtml5map_options');
+function free_map_maybe_export() {
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Dispatcher only; free_map_export verifies capability and nonce before accessing any export data.
+    if (isset($_POST['action']) && $_POST['action'] === 'free_map_export') {
+        free_map_export();
+    }
+}
 
-    foreach($options as $map_id => $option) {
-        if (!in_array($map_id,$maps)) {
-            unset($options[$map_id]);
+function free_map_export() {
+    free_map_require_admin();
+    check_admin_referer('free_map_export', 'free_map_export_nonce');
+    $maps = isset($_POST['maps']) && is_string($_POST['maps']) ? explode(',', sanitize_text_field(stripslashes_deep($_POST['maps']))) : array();
+    $maps = array_map('absint', $maps);
+    $options = get_site_option('freehtml5map_options', array());
+    $export = array();
+    foreach ($options as $map_id => $option) {
+        if (in_array((int)$map_id, $maps, true)) {
+            $export[$map_id] = $option;
         }
     }
-
-    if (count($options)>0) {
-        $options = json_encode($options);
-        $options = htmlspecialchars_decode($options);
-
-        header($_SERVER["SERVER_PROTOCOL"] . ' 200 OK');
-        header('Content-Type: text/json');
-        header('Content-Length: ' . (strlen($options)));
-        header('Connection: close');
-        header('Content-Disposition: attachment; filename="maps.json";');
-        echo $options;
-
-        exit();
+    if ($export) {
+        nocache_headers();
+        header('Content-Type: application/json; charset=' . get_option('blog_charset'));
+        header('X-Content-Type-Options: nosniff');
+        header('Content-Disposition: attachment; filename="maps.json"');
+        echo json_encode($export);
+        exit;
     }
-
 }
 
 function free_map_check_map_exists($redirect=true) {
@@ -487,14 +515,13 @@ function free_map_check_map_exists($redirect=true) {
 function free_map_get_map_types($id='') {
 
     $types = dirname(__FILE__).'/static/map_types.json';
-    $hwnd  = fopen($types,'r');
-    $types = fread($hwnd,filesize($types)); fclose($hwnd);
+    $types = file_get_contents($types);
     $types = json_decode($types);
 
     if (empty($id)) {
         return $types;
     } else {
-        return $types->{$id};
+        return isset($types->{$id}) ? $types->{$id} : false;
     }
 
 }
@@ -509,11 +536,12 @@ function free_map_get_pb_maps() {
 }
 
 function free_map_plugin_premium_demo() {
+    free_map_require_admin();
 ?>
 <div class="wrap free-html5-map">
     <div style="clear: both"></div>
 
-    <h2><?php _e('Premium benefits', 'html5-maps') ?></h2>
+    <h2><?php esc_html_e('Premium benefits', 'html5-maps') ?></h2>
 
 <?php
 
@@ -523,64 +551,4 @@ function free_map_plugin_premium_demo() {
 </div>
 <?php
 
-}
-
-add_action( 'upgrader_process_complete', 'free_map_upgrade_completed', 10, 2 );
-
-function free_map_upgrade_completed( $upgrader_object, $options ) {
-
-
-	// The path to our plugin's main file
-	$our_plugin = plugin_basename( __FILE__ );
-
-	// If an update has taken place and the updated type is plugins and the plugins element exists
-	if( $options['action'] === 'update' && $options['type'] === 'plugin' && isset( $options['plugins'] ) ) {
-
-		// Iterate through the plugins being updated and check if ours is there
-		foreach( $options['plugins'] as $plugin ) {
-
-			if( $plugin == $our_plugin && FM_SHOW_NOTIFICATIONS_AFTER_UPDATE ) {
-				// Set a transient to record that our plugin has just been updated
-				update_option('freehtml5map_notifications', 1);
-			}
-		}
-	}
-}
-
-
-add_action( 'admin_menu', 'free_map_notifications_menu_bubble' );
-
-function free_map_notifications_menu_bubble() {
-  global $menu;
-  $show_notifications = get_option('freehtml5map_notifications', 1);
-
-  if ( $show_notifications && FM_SHOW_NOTIFICATIONS_AFTER_UPDATE ) {
-
-    foreach ( $menu as $key => $value ) {
-
-      if ( $menu[$key][2] == 'free-map-plugin-main' ) {
-
-        $menu[$key][0] .= ' ' . '<span class="update-plugins fhmn-badge">1</span>' . '';
-
-        return;
-      }
-    }
-  }
-}
-
-add_action( 'wp_ajax_free_map_notifications_hide', 'free_map_notifications_hide_callback' );
-
-function free_map_notifications_hide_callback() {
-
-  check_ajax_referer('free_map_notifications_nonce', 'nonce');
-
-  $update_result = update_option('freehtml5map_notifications', 0);
-
-  if ($update_result) {
-    echo 'ok';
-  } else {
-    echo 'error';
-  }
-
-	wp_die();
 }

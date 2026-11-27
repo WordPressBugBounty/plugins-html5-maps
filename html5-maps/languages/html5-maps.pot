@@ -375,9 +375,8 @@ msgstr ""
 
 #. Description of the plugin
 msgid ""
-"High-quality map plugin for WordPress. The map depicts regions (states, "
-"provinces, counties etc.) and features color, landing page and popup "
-"customization."
+"Add interactive maps to WordPress with clickable regions, custom colors, links "
+"and tooltips. Embed world, country and regional maps with a shortcode."
 msgstr ""
 
 #. Author of the plugin
@@ -416,4 +415,166 @@ msgstr ""
 #: ../freehtmlmap.php:326
 #, php-format
 msgid "Settings file not found for map of %s"
+msgstr ""
+
+#: ../pb.php:66
+msgid "Compare the features of this free HTML5 Maps plugin with separately purchased Premium map plugins. Features marked Premium require a Premium plugin. Available features vary by map; check the selected product page for details."
+msgstr ""
+
+#: ../pb.php:70
+msgid "Map layout and appearance"
+msgstr ""
+
+#: ../pb.php:73
+msgid "Responsive layout or fixed map dimensions"
+msgstr ""
+
+#: ../pb.php:74
+msgid "Create multiple maps with individual settings and shortcodes"
+msgstr ""
+
+#: ../pb.php:75
+msgid "Embed multiple maps on the same page"
+msgstr ""
+
+#: ../pb.php:76
+msgid "Customize region and border colors"
+msgstr ""
+
+#: ../pb.php:77
+msgid "Set a maximum width for responsive maps"
+msgstr ""
+
+#: ../pb.php:78
+msgid "Zoom controls, mouse-wheel zoom, zoom limits and zoom steps"
+msgstr ""
+
+#: ../pb.php:79
+msgid "Enable and customize map shadows"
+msgstr ""
+
+#: ../pb.php:80
+msgid "Show or hide region labels and customize their fonts"
+msgstr ""
+
+#: ../pb.php:81
+msgid "Customize tooltip text colors and fonts"
+msgstr ""
+
+#: ../pb.php:82
+msgid "Pin tooltips when a region is clicked"
+msgstr ""
+
+#: ../pb.php:83
+msgid "Display region information beside or below the map"
+msgstr ""
+
+#: ../pb.php:84
+msgid "Scroll to the information panel when a region is clicked"
+msgstr ""
+
+#: ../pb.php:85
+msgid "Show default information when the map loads"
+msgstr ""
+
+#: ../pb.php:88
+msgid "Individual region settings"
+msgstr ""
+
+#: ../pb.php:90
+msgid "Edit region names and map abbreviations"
+msgstr ""
+
+#: ../pb.php:91
+msgid "Set region colors and hover colors"
+msgstr ""
+
+#: ../pb.php:92
+msgid "Apply the selected colors to all regions"
+msgstr ""
+
+#: ../pb.php:93
+msgid "Add tooltip text and images"
+msgstr ""
+
+#: ../pb.php:94
+msgid "Open a link or display additional region information on click"
+msgstr ""
+
+#: ../pb.php:95 ../pb.php:112
+msgid "Open popups with Popup Builder or any popup plugin that supports CSS class triggers"
+msgstr ""
+
+#: ../pb.php:98
+msgid "Groups and bulk editing"
+msgstr ""
+
+#: ../pb.php:100
+msgid "Combine countries, states or other areas into custom regions"
+msgstr ""
+
+#: ../pb.php:101
+msgid "Select regions visually and apply shared colors, tooltips and click actions"
+msgstr ""
+
+#: ../pb.php:102
+msgid "Assign one link to several regions in a single operation"
+msgstr ""
+
+#: ../pb.php:105
+msgid "Points and markers"
+msgstr ""
+
+#: ../pb.php:107
+msgid "Add and position points in a visual editor"
+msgstr ""
+
+#: ../pb.php:108
+msgid "Customize point sizes, colors and hover colors"
+msgstr ""
+
+#: ../pb.php:109
+msgid "Set point names, labels, label fonts and label positions"
+msgstr ""
+
+#: ../pb.php:110
+msgid "Add tooltips with text and images to points"
+msgstr ""
+
+#: ../pb.php:111
+msgid "Open links or display additional information when a point is clicked"
+msgstr ""
+
+#: ../pb.php:115
+msgid "Settings, libraries and attribution"
+msgstr ""
+
+#: ../pb.php:117
+msgid "Export map settings from the Maps list"
+msgstr ""
+
+#: ../pb.php:118
+msgid "Import saved map settings"
+msgstr ""
+
+#: ../pb.php:119
+msgid "Export and import region settings using CSV spreadsheets"
+msgstr ""
+
+#: ../pb.php:120
+msgid "Host the included map libraries on your own server"
+msgstr ""
+
+#: ../pb.php:121
+msgid "Display maps without the Fla-shop.com attribution link"
+msgstr ""
+
+
+#: ../freehtmlmap.php:42
+msgid "You do not have permission to manage maps."
+msgstr ""
+
+
+#: ../freehtmlmap.php:54
+msgid "Map not found."
 msgstr ""
