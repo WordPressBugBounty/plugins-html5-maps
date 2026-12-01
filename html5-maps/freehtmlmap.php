@@ -3,7 +3,7 @@
 Plugin Name: HTML5 Maps
 Plugin URI: https://www.fla-shop.com
 Description: Add interactive maps to WordPress with clickable regions, custom colors, links and tooltips. Embed world, country and regional maps with a shortcode.
-Version: 1.7.1.9
+Version: 1.7.2
 Author: Fla-shop.com
 Author URI: https://www.fla-shop.com
 Text Domain: html5-maps

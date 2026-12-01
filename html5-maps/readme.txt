@@ -4,7 +4,7 @@ Donate link: https://www.fla-shop.com/
 Tags: interactive map, clickable map, geo map, world map, us map
 Requires at least: 3.3
 Tested up to: 7.1
-Stable tag: 1.7.1.9
+Stable tag: 1.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,9 @@ This attribution link is required by the free map license. Premium map plugins a
 Yes. The default setup loads map libraries from cdn.html5maps.com. Visitors need access to that CDN for the maps to load. If a map does not appear, check that its shortcode is correct and that the CDN scripts are not blocked by your browser, security settings or optimization plugins.
 
 == Changelog ==
+= 1.7.2 =
+* Bug fixes
+
 = 1.7.1.9 =
 * Fixed region names and tooltips mixing between different maps displayed on the same page.
 * Improved input validation, output escaping, permission checks and request verification in map administration and export.
