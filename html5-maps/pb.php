@@ -66,7 +66,7 @@ fieldset.offer {
 </div>
 <div class="clear"></div>
 </fieldset>
-<fieldset class="offer"><strong>BLACK FRIDAY OFFER!</strong> USE COUPON CODE <strong>BLACKFRIDAY</strong> AND GET 25% OFF</fieldset>
+<!-- <fieldset class="offer"><strong>BLACK FRIDAY OFFER!</strong> USE COUPON CODE <strong>BLACKFRIDAY</strong> AND GET 25% OFF</fieldset> -->
 <p>
 <?php esc_html_e('Compare the features of this free HTML5 Maps plugin with separately purchased Premium map plugins. Features marked Premium require a Premium plugin. Available features vary by map; check the selected product page for details.', 'html5-maps'); ?>
 </p>
@@ -162,7 +162,7 @@ fieldset.offer {
 </div>
 <div class="clear"></div>
 </fieldset>
-<fieldset class="offer"><strong>BLACK FRIDAY OFFER!</strong> USE COUPON CODE <strong>BLACKFRIDAY</strong> AND GET 25% OFF</fieldset>
+<!-- <fieldset class="offer"><strong>BLACK FRIDAY OFFER!</strong> USE COUPON CODE <strong>BLACKFRIDAY</strong> AND GET 25% OFF</fieldset> -->
 <script>
 jQuery(document).ready(function($) {
     $('.chosen-select').each(function () {

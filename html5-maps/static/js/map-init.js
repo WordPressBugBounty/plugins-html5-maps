@@ -1,5 +1,10 @@
 (function(settings) {
     var instance = settings.instance;
+    // Themes and page builders may process a shortcode without keeping its HTML.
+    // Its queued scripts still run, but there is no map to initialize.
+    if (!document.getElementById('map-container-' + instance)) {
+        return;
+    }
     var map = new FlaMap(map_cfg);
     window['map' + instance] = map;
     // Footer scripts run after their containers exist. Finish drawing before

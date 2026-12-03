@@ -4,7 +4,7 @@ Donate link: https://www.fla-shop.com/
 Tags: interactive map, clickable map, geo map, world map, us map
 Requires at least: 3.3
 Tested up to: 7.1
-Stable tag: 1.7.2
+Stable tag: 1.7.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,9 @@ This attribution link is required by the free map license. Premium map plugins a
 Yes. The default setup loads map libraries from cdn.html5maps.com. Visitors need access to that CDN for the maps to load. If a map does not appear, check that its shortcode is correct and that the CDN scripts are not blocked by your browser, security settings or optimization plugins.
 
 == Changelog ==
+= 1.7.2.1 =
+* Fixed the "Container is not specified" alert when a theme or page builder processes a map shortcode without displaying its output.
+
 = 1.7.2 =
 * Bug fixes
 
@@ -124,7 +127,6 @@ Yes. The default setup loads map libraries from cdn.html5maps.com. Visitors need
 * Fixed settings export and handling of HTML entities in saved region data.
 * Improved the Maps screen layout, map selector and button alignment.
 * Updated the plugin description, installation instructions, FAQ and Premium feature information.
-* Removed the outdated Christmas promotion and updated Black Friday promotional graphics.
 
 = 1.7.1.8 =
 * Halloween Sale
